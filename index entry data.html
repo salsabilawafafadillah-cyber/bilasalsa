@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Entry Data - SMK Negeri 1 Purbalingga</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #3b82f6;
+            --accent-color: #60a5fa;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 76px);
+            box-shadow: 2px 0 4px rgba(0,0,0,.05);
+            padding-top: 1rem;
+        }
+
+        .sidebar .nav-link {
+            color: #4b5563;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            margin: 0.25rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f3f4f6;
+            color: var(--primary-color);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 0.75rem;
+            width: 20px;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+            border-radius: 0.75rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,.1);
+        }
+
+        .stat-card {
+            border-left: 4px solid;
+            padding: 1.5rem;
+        }
+
+        .stat-card.total { border-left-color: var(--primary-color); }
+        .stat-card.active { border-left-color: var(--success-color); }
+        .stat-card.inactive { border-left-color: var(--warning-color); }
+        .stat-card.new { border-left-color: var(--accent-color); }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            transform: translateY(-1px);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(96, 165, 250, 0.25);
+        }
+
+        .table thead th {
+            background-color: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+            font-weight: 600;
+            color: #374151;
+            padding: 1rem;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .badge {
+            padding: 0.375rem 0.75rem;
+            font-weight: 500;
+        }
+
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 76px;
+                left: -100%;
+                width: 250px;
+                height: calc(100vh - 76px);
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <button class="btn btn-link text-white d-lg-none me-2" id="sidebarToggle">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-building"></i> SMK Negeri 1 Purbalingga
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="text-white me-3">
+                    <i class="bi bi-person-circle"></i> Administrator
+                </span>
+                <button class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 col-md-3 sidebar" id="sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" data-page="dashboard">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#" data-page="entry">
+                        <i class="bi bi-person-plus"></i> Entry Data
+                    </a>
+                    <a class="nav-link" href="#" data-page="data">
+                        <i class="bi bi-table"></i> Data Siswa
+                    </a>
+                    <a class="nav-link" href="#" data-page="report">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Laporan
+                    </a>
+                    <a class="nav-link" href="#" data-page="settings">
+                        <i class="bi bi-gear"></i> Pengaturan
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-10 col-md-9 main-content">
+                <!-- Dashboard Page -->
+                <div id="dashboard-page" class="page-content">
+                    <h2 class="mb-4">Dashboard</h2>
+                    
+                    <!-- Statistics Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="card stat-card total">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="stat-label">Total Siswa</p>
+                                        <h3 class="stat-number">1,234</h3>
+                                    </div>
+                                    <i class="bi bi-people-fill fs-1 text-primary opacity-25"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="card stat-card active">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="stat-label">Siswa Aktif</p>
+                                        <h3 class="stat-number">1,156</h3>
+                                    </div>
+                                    <i class="bi bi-person-check-fill fs-1 text-success opacity-25"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="card stat-card inactive">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="stat-label">Siswa Non-Aktif</p>
+                                        <h3 class="stat-number">78</h3>
+                                    </div>
+                                    <i class="bi bi-person-x-fill fs-1 text-warning opacity-25"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="card stat-card new">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <p class="stat-label">Pendaftar Baru</p>
+                                        <h3 class="stat-number">45</h3>
+                                    </div>
+                                    <i class="bi bi-person-plus-fill fs-1 text-info opacity-25"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header bg-white">
+                                    <h5 class="mb-0">Aktivitas Terkini</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="list-group list-group-flush">
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <i class="bi bi-person-plus text-success me-2"></i>
+                                                <strong>John Doe</strong> - Data siswa baru ditambahkan
+                                            </div>
+                                            <small class="text-muted">5 menit yang lalu</small>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <i class="bi bi-pencil text-primary me-2"></i>
+                                                <strong>Jane Smith</strong> - Data siswa diperbarui
+                                            </div>
+                                            <small class="text-muted">1 jam yang lalu</small>
+                                        </div>
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <i class="bi bi-file-earmark-excel text-info me-2"></i>
+                                                <strong>Export data</strong> - Data siswa berhasil diekspor
+                                            </div>
+                                            <small class="text-muted">2 jam yang lalu</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-white">
+                                    <h5 class="mb-0">Distribusi Jurusan</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="jurusanChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entry Data Page -->
+                <div id="entry-page" class="page-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Entry Data Siswa</h2>
+                        <button class="btn btn-primary" onclick="resetForm()">
+                            <i class="bi bi-arrow-clockwise"></i> Reset Form
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <form id="studentForm">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5 class="mb-3">Data Pribadi</h5>
+                                        <div class="mb-3">
+                                            <label for="nis" class="form-label">NIS <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="nis" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="nama" class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="nama" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="tempatLahir" class="form-label">Tempat Lahir <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="tempatLahir" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="tanggalLahir" class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="tanggalLahir" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="jenisKelamin" class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="jenisKelamin" required>
+                                                <option value="">Pilih...</option>
+                                                <option value="L">Laki-laki</option>
+                                                <option value="P">Perempuan</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5 class="mb-3">Data Sekolah</h5>
+                                        <div class="mb-3">
+                                            <label for="jurusan" class="form-label">Jurusan <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="jurusan" required>
+                                                <option value="">Pilih Jurusan...</option>
+                                                <option value="TKJ">Teknik Komputer dan Jaringan</option>
+                                                <option value="RPL">Rekayasa Perangkat Lunak</option>
+                                                <option value="MM">Multimedia</option>
+                                                <option value="AK">Akuntansi</option>
+                                                <option value="OTKP">Otomatisasi dan Tata Kelola Perkantoran</option>
+                                                <option value="TBSM">Teknik Bisnis Sepeda Motor</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="kelas" class="form-label">Kelas <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="kelas" required>
+                                                <option value="">Pilih Kelas...</option>
+                                                <option value="X">X</option>
+                                                <option value="XI">XI</option>
+                                                <option value="XII">XII</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="tahunMasuk" class="form-label">Tahun Masuk <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" id="tahunMasuk" min="2020" max="2024" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="status" required>
+                                                <option value="">Pilih Status...</option>
+                                                <option value="Aktif">Aktif</option>
+                                                <option value="Non-Aktif">Non-Aktif</option>
+                                                <option value="Lulus">Lulus</option>
+                                                <option value="Pindah">Pindah</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <h5 class="mb-3">Kontak</h5>
+                                        <div class="mb-3">
+                                            <label for="alamat" class="form-label">Alamat <span class="text-danger">*</span></label>
+                                            <textarea class="form-control" id="alamat" rows="3" required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="telepon" class="form-label">No. Telepon</label>
+                                            <input type="tel" class="form-control" id="telepon">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="email" class="form-label">Email</label>
+                                            <input type="email" class="form-control" id="email">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5 class="mb-3">Data Orang Tua/Wali</h5>
+                                        <div class="mb-3">
+                                            <label for="namaOrtu" class="form-label">Nama Orang Tua/Wali <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="namaOrtu" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="pekerjaanOrtu" class="form-label">Pekerjaan Orang Tua/Wali</label>
+                                            <input type="text" class="form-control" id="pekerjaanOrtu">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="teleponOrtu" class="form-label">No. Telepon Orang Tua/Wali</label>
+                                            <input type="tel" class="form-control" id="teleponOrtu">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-save"></i> Simpan Data
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-lg ms-2" onclick="resetForm()">
+                                        <i class="bi bi-x-circle"></i> Batal
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Siswa Page -->
+                <div id="data-page" class="page-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Data Siswa</h2>
+                        <div>
+                            <button class="btn btn-success me-2" onclick="exportData()">
+                                <i class="bi bi-file-earmark-excel"></i> Export Excel
+                            </button>
+                            <button class="btn btn-primary" onclick="showEntryPage()">
+                                <i class="bi bi-plus-circle"></i> Tambah Siswa
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="searchInput" placeholder="Cari siswa...">
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filterJurusan">
+                                        <option value="">Semua Jurusan</option>
+                                        <option value="TKJ">Teknik Komputer dan Jaringan</option>
+                                        <option value="RPL">Rekayasa Perangkat Lunak</option>
+                                        <option value="MM">Multimedia</option>
+                                        <option value="AK">Akuntansi</option>
+                                        <option value="OTKP">Otomatisasi dan Tata Kelola Perkantoran</option>
+                                        <option value="TBSM">Teknik Bisnis Sepeda Motor</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filterKelas">
+                                        <option value="">Semua Kelas</option>
+                                        <option value="X">X</option>
+                                        <option value="XI">XI</option>
+                                        <option value="XII">XII</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select" id="filterStatus">
+                                        <option value="">Semua Status</option>
+                                        <option value="Aktif">Aktif</option>
+                                        <option value="Non-Aktif">Non-Aktif</option>
+                                        <option value="Lulus">Lulus</option>
+                                        <option value="Pindah">Pindah</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="studentTable">
+                                    <thead>
+                                        <tr>
+                                            <th>NIS</th>
+                                            <th>Nama</th>
+                                            <th>Jurusan</th>
+                                            <th>Kelas</th>
+                                            <th>Status</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentTableBody">
+                                        <!-- Data akan diisi oleh JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Page -->
+                <div id="report-page" class="page-content" style="display: none;">
+                    <h2 class="mb-4">Laporan</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Laporan per Jurusan</h5>
+                                    <canvas id="jurusanReportChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Laporan per Kelas</h5>
+                                    <canvas id="kelasReportChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings-page" class="page-content" style="display: none;">
+                    <h2 class="mb-4">Pengaturan</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3">Informasi Sekolah</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label for="schoolName" class="form-label">Nama Sekolah</label>
+                                    <input type="text" class="form-control" id="schoolName" value="SMK Negeri 1 Purbalingga">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="schoolAddress" class="form-label">Alamat</label>
+                                    <textarea class="form-control" id="schoolAddress" rows="3">Jl. Jend. Sudirman No. 123, Purbalingga, Jawa Tengah</textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="schoolPhone" class="form-label">Telepon</label>
+                                    <input type="tel" class="form-control" id="schoolPhone" value="(0281) 123456">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="schoolEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="schoolEmail" value="info@smkn1purbalingga.sch.id">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Data Siswa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm">
+                        <input type="hidden" id="editId">
+                        <!-- Form fields similar to entry form -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editNis" class="form-label">NIS</label>
+                                    <input type="text" class="form-control" id="editNis" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editNama" class="form-label">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="editNama" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editJurusan" class="form-label">Jurusan</label>
+                                    <select class="form-select" id="editJurusan" required>
+                                        <option value="TKJ">Teknik Komputer dan Jaringan</option>
+                                        <option value="RPL">Rekayasa Perangkat Lunak</option>
+                                        <option value="MM">Multimedia</option>
+                                        <option value="AK">Akuntansi</option>
+                                        <option value="OTKP">Otomatisasi dan Tata Kelola Perkantoran</option>
+                                        <option value="TBSM">Teknik Bisnis Sepeda Motor</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editKelas" class="form-label">Kelas</label>
+                                    <select class="form-select" id="editKelas" required>
+                                        <option value="X">X</option>
+                                        <option value="XI">XI</option>
+                                        <option value="XII">XII</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editStatus" class="form-label">Status</label>
+                                    <select class="form-select" id="editStatus" required>
+                                        <option value="Aktif">Aktif</option>
+                                        <option value="Non-Aktif">Non-Aktif</option>
+                                        <option value="Lulus">Lulus</option>
+                                        <option value="Pindah">Pindah</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editAlamat" class="form-label">Alamat</label>
+                                    <textarea class="form-control" id="editAlamat" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEdit()">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Sample data
+        let students = [
+            { id: 1, nis: '2021001', nama: 'Ahmad Fauzi', jurusan: 'TKJ', kelas: 'XII', status: 'Aktif', alamat: 'Jl. Merdeka No. 10' },
+            { id: 2, nis: '2021002', nama: 'Siti Nurhaliza', jurusan: 'RPL', kelas: 'XI', status: 'Aktif', alamat: 'Jl. Sudirman No. 15' },
+            { id: 3, nis: '2021003', nama: 'Budi Santoso', jurusan: 'MM', kelas: 'X', status: 'Aktif', alamat: 'Jl. Gatot Subroto No. 20' },
+            { id: 4, nis: '2020001', nama: 'Dewi Lestari', jurusan: 'AK', kelas: 'XII', status: 'Lulus', alamat: 'Jl. Pemuda No. 25' },
+            { id: 5, nis: '2020002', nama: 'Eko Prasetyo', jurusan: 'OTKP', kelas: 'XI', status: 'Non-Aktif', alamat: 'Jl. A. Yani No. 30' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSidebar();
+            initializeForm();
+            initializeTable();
+            initializeCharts();
+        });
+
+        // Sidebar functionality
+        function initializeSidebar() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const navLinks = document.querySelectorAll('.sidebar .nav-link');
+
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update active state
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Close sidebar on mobile
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.remove('show');
+                    }
+                });
+            });
+        }
+
+        // Page navigation
+        function showPage(pageName) {
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => page.style.display = 'none');
+            
+            const targetPage = document.getElementById(pageName + '-page');
+            if (targetPage) {
+                targetPage.style.display = 'block';
+            }
+        }
+
+        function showEntryPage() {
+            showPage('entry');
+            document.querySelector('[data-page="entry"]').click();
+        }
+
+        // Form handling
+        function initializeForm() {
+            const form = document.getElementById('studentForm');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveStudent();
+            });
+        }
+
+        function saveStudent() {
+            const formData = {
+                nis: document.getElementById('nis').value,
+                nama: document.getElementById('nama').value,
+                jurusan: document.getElementById('jurusan').value,
+                kelas: document.getElementById('kelas').value,
+                status: document.getElementById('status').value,
+                alamat: document.getElementById('alamat').value,
+                tempatLahir: document.getElementById('tempatLahir').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value,
+                jenisKelamin: document.getElementById('jenisKelamin').value,
+                tahunMasuk: document.getElementById('tahunMasuk').value,
+                telepon: document.getElementById('telepon').value,
+                email: document.getElementById('email').value,
+                namaOrtu: document.getElementById('namaOrtu').value,
+                pekerjaanOrtu: document.getElementById('pekerjaanOrtu').value,
+                teleponOrtu: document.getElementById('teleponOrtu').value
+            };
+
+            // Add to students array
+            const newStudent = {
+                id: students.length + 1,
+                ...formData
+            };
+            students.push(newStudent);
+
+            // Show success message
+            showToast('Data siswa berhasil disimpan!', 'success');
+
+            // Reset form
+            resetForm();
+
+            // Refresh table if on data page
+            if (document.getElementById('data-page').style.display !== 'none') {
+                refreshTable();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('studentForm').reset();
+        }
+
+        // Table functionality
+        function initializeTable() {
+            refreshTable();
+            
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('keyup', filterTable);
+            document.getElementById('filterJurusan').addEventListener('change', filterTable);
+            document.getElementById('filterKelas').addEventListener('change', filterTable);
+            document.getElementById('filterStatus').addEventListener('change', filterTable);
+        }
+
+        function refreshTable() {
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = '';
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.nis}</td>
+                    <td>${student.nama}</td>
+                    <td>${student.jurusan}</td>
+                    <td>${student.kelas}</td>
+                    <td>
+                        <span class="badge ${getStatusBadgeClass(student.status)}">
+                            ${student.status}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary me-1" onclick="editStudent(${student.id})">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(${student.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'Aktif': return 'bg-success';
+                case 'Non-Aktif': return 'bg-warning';
+                case 'Lulus': return 'bg-info';
+                case 'Pindah': return 'bg-secondary';
+                default: return 'bg-secondary';
+            }
+        }
+
+        function filterTable() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const jurusan = document.getElementById('filterJurusan').value;
+            const kelas = document.getElementById('filterKelas').value;
+            const status = document.getElementById('filterStatus').value;
+
+            const filtered = students.filter(student => {
+                return (student.nama.toLowerCase().includes(search) || 
+                        student.nis.includes(search)) &&
+                       (jurusan === '' || student.jurusan === jurusan) &&
+                       (kelas === '' || student.kelas === kelas) &&
+                       (status === '' || student.status === status);
+            });
+
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = '';
+
+            filtered.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.nis}</td>
+                    <td>${student.nama}</td>
+                    <td>${student.jurusan}</td>
+                    <td>${student.kelas}</td>
+                    <td>
+                        <span class="badge ${getStatusBadgeClass(student.status)}">
+                            ${student.status}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary me-1" onclick="editStudent(${student.id})">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(${student.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Edit functionality
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                document.getElementById('editId').value = student.id;
+                document.getElementById('editNis').value = student.nis;
+                document.getElementById('editNama').value = student.nama;
+                document.getElementById('editJurusan').value = student.jurusan;
+                document.getElementById('editKelas').value = student.kelas;
+                document.getElementById('editStatus').value = student.status;
+                document.getElementById('editAlamat').value = student.alamat;
+                
+                const modal = new bootstrap.Modal(document.getElementById('editModal'));
+                modal.show();
+            }
+        }
+
+        function saveEdit() {
+            const id = parseInt(document.getElementById('editId').value);
+            const studentIndex = students.findIndex(s => s.id === id);
+            
+            if (studentIndex !== -1) {
+                students[studentIndex] = {
+                    id: id,
+                    nis: document.getElementById('editNis').value,
+                    nama: document.getElementById('editNama').value,
+                    jurusan: document.getElementById('editJurusan').value,
+                    kelas: document.getElementById('editKelas').value,
+                    status: document.getElementById('editStatus').value,
+                    alamat: document.getElementById('editAlamat').value
+                };
+                
+                refreshTable();
+                bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                showToast('Data berhasil diperbarui!', 'success');
+            }
+        }
+
+        // Delete functionality
+        function deleteStudent(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data siswa ini?')) {
+                students = students.filter(s => s.id !== id);
+                refreshTable();
+                showToast('Data siswa berhasil dihapus!', 'danger');
+            }
+        }
+
+        // Export functionality
+        function exportData() {
+            let csv = 'NIS,Nama,Jurusan,Kelas,Status,Alamat\n';
+            students.forEach(student => {
+                csv += `${student.nis},${student.nama},${student.jurusan},${student.kelas},${student.status},"${student.alamat}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `data_siswa_smkn1purbalingga_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showToast('Data berhasil diekspor!', 'success');
+        }
+
+        // Charts
+        function initializeCharts() {
+            // Dashboard chart
+            const ctx1 = document.getElementById('jurusanChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['TKJ', 'RPL', 'MM', 'AK', 'OTKP', 'TBSM'],
+                    datasets: [{
+                        data: [200, 180, 150, 220, 190, 170],
+                        backgroundColor: [
+                            '#1e40af',
+                            '#3b82f6',
+                            '#60a5fa',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Report charts
+            const ctx2 = document.getElementById('jurusanReportChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['TKJ', 'RPL', 'MM', 'AK', 'OTKP', 'TBSM'],
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: [200, 180, 150, 220, 190, 170],
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            const ctx3 = document.getElementById('kelasReportChart').getContext('2d');
+            new Chart(ctx3, {
+                type: 'pie',
+                data: {
+                    labels: ['X', 'XI', 'XII'],
+                    datasets: [{
+                        data: [450, 420, 364],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const toastContainer = document.querySelector('.toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const toastHtml = `
+                <div id="${toastId}" class="toast align-items-center text-white bg-${type === 'success' ? 'success' : type === 'danger' ? 'danger' : 'primary'} border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+            
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement, { autohide: true, delay: 3000 });
+            toast.show();
+            
+            toastElement.addEventListener('hidden.bs.toast', function () {
+                this.remove();
+            });
+        }
+
+        // Show loading spinner
+        function showLoading() {
+            document.querySelector('.loading-spinner').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.querySelector('.loading-spinner').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
